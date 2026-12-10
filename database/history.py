@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 import json
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 import pandas as pd
 
@@ -25,13 +26,18 @@ class ExperimentHistoryDB:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._init_db()
 
-    def _connect(self) -> sqlite3.Connection:
+    @contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
+        conn: sqlite3.Connection | None = None
         try:
             conn = sqlite3.connect(self.db_path)
             conn.row_factory = sqlite3.Row
-            return conn
+            yield conn
         except sqlite3.Error as exc:
-            raise DatabaseError(f"Failed to connect to SQLite database: {exc}") from exc
+            raise DatabaseError(f"SQLite database error: {exc}") from exc
+        finally:
+            if conn is not None:
+                conn.close()
 
     def _init_db(self) -> None:
         try:
@@ -220,11 +226,11 @@ class ExperimentHistoryDB:
                 "ones_count",
             ],
         )
-        csv_text = df.to_csv(index=False)
+        csv_text = df.to_csv(index=False, lineterminator="\n")
         if output_path is not None:
             out = Path(output_path)
             out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(csv_text, encoding="utf-8")
+            out.write_text(csv_text, encoding="utf-8", newline="\n")
         return csv_text
 
     @staticmethod

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 
@@ -141,6 +142,7 @@ def render(db: ExperimentHistoryDB) -> None:
         try:
             fig_qc = circuit_to_figure(res["circuit"])
             st.pyplot(fig_qc, use_container_width=True)
+            plt.close(fig_qc)
         except Exception:
             st.code(circuit_to_text(res["circuit"]), language="text")
 

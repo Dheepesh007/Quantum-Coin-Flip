@@ -11,19 +11,26 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-from database.history import DatabaseError, ExperimentHistoryDB
-from pages import (
-    about,
-    batch_generator,
-    circuit_explorer,
-    coin_flip,
-    experiment_history,
-    overview,
-    quantum_dice,
-    statistical_analysis,
-)
-from pages.ui_components import inject_custom_css
-from quantum.circuit_builder import get_backend_info
+try:
+    from database.history import DatabaseError, ExperimentHistoryDB
+    from pages import (
+        about,
+        batch_generator,
+        circuit_explorer,
+        coin_flip,
+        experiment_history,
+        overview,
+        quantum_dice,
+        statistical_analysis,
+    )
+    from pages.ui_components import inject_custom_css
+    from quantum.circuit_builder import get_backend_info
+except ImportError as exc:
+    st.error(
+        f"Missing required dependency: `{exc}`. "
+        "Please install all dependencies via `pip install -r requirements.txt`."
+    )
+    st.stop()
 
 PAGES = {
     "Overview": ("🏠", overview.render),
